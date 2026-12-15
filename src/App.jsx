@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import Toast from './components/alerts/Toast';
 import NavBar from './components/layout/NavBar';
+import AvisServidor from './components/layout/AvisServidor';
 import { AuthProvider } from './context/AuthContext';
 import Router from './router';
 function App() {
@@ -12,6 +13,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <AvisServidor />
         <NavBar />
         <Toast
           message={toast.message}

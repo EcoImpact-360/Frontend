@@ -2,6 +2,26 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Toast from '../components/alerts/Toast';
+import { getIdioma } from '../utils/idiomaNavegador';
+const DEMO_NAME = 'IES EcoImpact';
+const DEMO_PASSWORD = 'ecoimpact2026';
+const textsDemo = {
+  es: {
+    boton: 'Probar la demo',
+    ayuda: 'Datos de ejemplo compartidos: cualquiera puede verlos y modificarlos.',
+    error: 'No se ha podido entrar en la demo. Inténtalo de nuevo.',
+  },
+  ca: {
+    boton: 'Prova la demo',
+    ayuda: "Dades d'exemple compartides: qualsevol les pot veure i modificar.",
+    error: "No s'ha pogut entrar a la demo. Torna-ho a provar.",
+  },
+  en: {
+    boton: 'Try the demo',
+    ayuda: 'Shared sample data: anyone can see and change it.',
+    error: 'Could not open the demo. Please try again.',
+  },
+};
 function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -23,6 +43,18 @@ function Login() {
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setToast({ type: 'error', message: err.message || 'No se pudo iniciar sesión.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  const handleDemo = async () => {
+    setSubmitting(true);
+    try {
+      await login(DEMO_NAME, DEMO_PASSWORD);
+      const redirectTo = location.state?.from?.pathname || '/dashboard';
+      navigate(redirectTo, { replace: true });
+    } catch {
+      setToast({ type: 'error', message: textsDemo[getIdioma()].error });
     } finally {
       setSubmitting(false);
     }
@@ -65,6 +97,12 @@ function Login() {
             </span>
           </div>
         </form>
+        <div className="alerts-toolbar__meta">
+          <button type="button" className="alerts-btn-secondary" onClick={handleDemo} disabled={submitting}>
+            {textsDemo[getIdioma()].boton}
+          </button>
+          <span className="alerts-result-count">{textsDemo[getIdioma()].ayuda}</span>
+        </div>
       </section>
     </main>
   );
